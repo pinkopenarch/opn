@@ -36,12 +36,8 @@ jobs:
               src_root="$temp_dir"
             fi
 
-            # Repo ke existing workflows ko overwrite hone se bachayein agar zip mein .github ho
-            if [ "$target_dir" = "." ] && [ -d "$src_root/.github/workflows" ]; then
-              mkdir -p "$target_dir/.github/workflows"
-              cp -rf "$src_root/.github/workflows"/* "$target_dir/.github/workflows"/
-              rm -rf "$src_root/.github/workflows"
-            fi
+            # .github/workflows ko skip karein taaki default GITHUB_TOKEN se push fail na ho
+            rm -rf "$src_root/.github/workflows"
 
             cp -rf "$src_root"/* "$target_dir"/
             shopt -u nullglob dotglob
