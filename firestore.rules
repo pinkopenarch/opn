@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email in ['YOUR_ADMIN_EMAIL@gmail.com'];
+    }
+    match /problems/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['type','target','msg','page','ua','t'])
+        && request.resource.data.type in ['image','link','js','promise','firebase']
+        && request.resource.data.target is string && request.resource.data.target.size() <= 500
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 500
+        && request.resource.data.page is string && request.resource.data.page.size() <= 300
+        && request.resource.data.ua is string && request.resource.data.ua.size() <= 200
+        && request.resource.data.t is number;
+      allow read, update, delete: if isAdmin();
+    }
+    // AI research drafts: written by the Cloud Function (Admin SDK), reviewed by the admin.
+    match /researchRequests/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /{col}/{id} {
+      allow read: if col in ['images','site','people','posts'];
+      allow write: if col in ['images','site','people','posts']
+        && isAdmin();
+    }
+  }
+}
